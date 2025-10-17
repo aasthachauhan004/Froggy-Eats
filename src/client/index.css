@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+
+/* Eye blinking animation */
+@keyframes frog-blink {
+  0%,
+  85%,
+  100% {
+    transform: scaleY(1);
+  }
+  90%,
+  95% {
+    transform: scaleY(0.05);
+  }
+}
+
+/* Tongue animations */
+@keyframes tongue-extend {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tongue-retract {
+  0% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+/* Mouth opening animation - uniform inside-out opening */
+@keyframes mouth-open {
+  0% {
+    transform: translateX(-50%) translateY(0) scale(0.1);
+  }
+  30% {
+    transform: translateX(-50%) translateY(-15%) scale(0.8);
+  }
+  70% {
+    transform: translateX(-50%) translateY(-25%) scale(2);
+  }
+  100% {
+    transform: translateX(-50%) translateY(-20%) scale(1.5);
+  }
+}
+
+/* Mouth closing animation - uniform closing */
+@keyframes mouth-close {
+  0% {
+    transform: translateX(-50%) translateY(-20%) scale(1.5);
+  }
+  30% {
+    transform: translateX(-50%) translateY(-15%) scale(0.8);
+  }
+  70% {
+    transform: translateX(-50%) translateY(-5%) scale(0.3);
+  }
+  100% {
+    transform: translateX(-50%) translateY(0) scale(0.1);
+  }
+}
+
+/* Insect animations */
+@keyframes insect-fall {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(-5deg);
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(5deg);
+  }
+}
+
+@keyframes insect-caught {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2) rotate(10deg);
+  }
+}
+
+/* Animation classes */
+.animate-frog-blink {
+  animation: frog-blink 3s ease-in-out infinite;
+}
+
+.animate-tongue-extend {
+  transform-origin: left center;
+}
+
+.animate-mouth-open {
+  animation: mouth-open 0.3s ease-out forwards;
+}
+
+.animate-mouth-close {
+  animation: mouth-close 0.3s ease-in forwards;
+}
+
+.animate-insect-fall {
+  animation: insect-fall 2s ease-in-out infinite;
+}
+
+.animate-insect-caught {
+  animation: insect-caught 0.5s ease-in-out infinite;
+}
+
+/* Responsive frog container */
+.frog-container {
+  max-width: 90vw;
+  max-height: 60vh;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ensure proper scaling on very small screens */
+@media (max-width: 320px) {
+  .frog-container {
+    transform: scale(0.8);
+  }
+}
+
+/* Enhanced scaling for larger screens */
+@media (min-width: 1024px) {
+  .frog-container {
+    max-width: 400px;
+    max-height: 400px;
+  }
+}
+
+/* Ultra-wide screen support */
+@media (min-aspect-ratio: 21/9) {
+  .frog-container {
+    max-width: 60vw;
+  }
+}
+
+/* Portrait mode optimization */
+@media (orientation: portrait) {
+  .frog-container {
+    max-height: 50vh;
+  }
+}
