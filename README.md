@@ -4,222 +4,279 @@ A delightful insect-catching game featuring an adorable chibi-style frog! Built 
 
 ### What is Froggy Eats?
 
-Froggy Eats is a complete insect-catching game where players control an animated chibi-style frog to catch falling insects using precise tongue mechanics. Five different types of insects (🐛🦗🐜🪲🦟) continuously spawn and fall from the sky in batches of 2-5 every 3 seconds. Players must swipe from the frog area to extend its pink tongue toward falling insects. When the tongue touches an insect anywhere along its length, it gets caught and instantly disappears (eaten by the frog), accompanied by satisfying "munch" sound effects generated using the Web Audio API. The game features a pure CSS-crafted frog character with lifelike blinking animations, enhanced mouth opening and closing animations with improved timing synchronization, responsive design, and unlimited tongue range for dramatic long-distance catches.
+Froggy Eats is a complete insect-catching game where players control an animated chibi-style frog to catch falling insects using precise tongue mechanics. The game features three distinct states: a beautiful home screen with a meticulously crafted pure-CSS frog character that has lifelike blinking animations, active gameplay where six different types of insects continuously spawn and fall from the sky, and a game over screen when all lives are lost.
 
-### What Makes This Game Innovative?
+During gameplay, insects (🐛🦗🐜🪲🦟🦂) spawn in batches of 2-5 every 3 seconds, each with unique movement patterns and point values. Players swipe from the frog area to extend its pink tongue toward falling insects, with advanced multi-segment collision detection ensuring accurate catches along the entire tongue length. When the tongue touches an insect anywhere along its path, it gets caught and instantly disappears (eaten by the frog), accompanied by satisfying "munch" sound effects generated using the Web Audio API.
 
-- **Complete Insect-Catching Gameplay**: Full game loop with falling insects and advanced collision detection:
+The game includes a comprehensive hamburger menu system with pause/resume, restart, and home navigation, plus animated score popups and a polished UI with responsive design optimized for both desktop and mobile play. The frog character features oversized round eyes with independent blinking animations, pink rosy cheeks, a white gradient belly, and an animated mouth that opens and closes during tongue actions. All artwork is created using pure CSS without any image assets, ensuring instant loading and scalable quality across all devices.
 
-  - Five different insect types (🐛🦗🐜🪲🦟) spawn continuously every 3 seconds in batches of 2-5
-  - Realistic falling physics with varied speeds (0.5-2px per frame) for each insect
-  - Multi-segment tongue collision detection with 24px insect hitboxes and 16px tongue segment hitboxes for accurate targeting
-  - Caught insects are instantly consumed by the frog for immediate satisfaction
-  - Satisfying "munch" sound effects generated using Web Audio API with oscillator frequency sweeps (200Hz to 100Hz)
-  - Insects that fall off-screen are automatically cleaned up for performance optimization
-  - Smart spawning system with 10 insect maximum limit to maintain smooth 60fps performance
-  - Advanced insect state management with caught/uncaught tracking and instant removal upon catch
-  - Multiple tongue segment collision detection with distance-based attachment for precise catch mechanics
-  - Enhanced mouth closing logic with improved timing coordination prevents animation conflicts and ensures smooth state transitions
+The game includes a lives system where players start with 3 lives (displayed as heart icons) and lose one each time they catch a dangerous scorpion (🦂). When all lives are lost, the game transitions to a game over screen showing the final score with options to play again or return home.
 
-- **Precision Tongue Physics**: Advanced swipe-to-tongue system featuring:
+**Progressive Difficulty System**: The game features an intelligent difficulty scaling system that increases challenge over time. Every 30 seconds of gameplay, the difficulty level increases, making insects move 15% faster and increasing the probability of dangerous scorpions spawning from 10% to a maximum of 40%. This ensures the game remains engaging and challenging as players improve their skills.
 
-  - Tongue originates precisely from the frog's mouth element (calculated using getBoundingClientRect positioning)
-  - Dynamic tongue direction calculated from mouth position to swipe endpoint using Math.atan2 for perfect angle calculations
-  - Unlimited tongue extension distance for dramatic long-range swipes across the entire screen
-  - Minimum swipe threshold (50px) prevents accidental activations and ensures intentional gameplay
-  - Smooth 800ms tongue animation with automatic retraction using CSS keyframes (tongue-extend and tongue-retract)
-  - 200ms delay before tongue appears for realistic anticipation and mouth opening synchronization
-  - Pink gradient tongue (#f472b6 to #ec4899) with rounded tip, shadow effects, and 8px height for visual appeal
-  - Real-time tongue preview during swipe gestures with live angle and distance calculations
-  - Multiple collision segments along tongue length (one hitbox every 10px) for comprehensive collision detection
-  - Advanced collision system with distance-based attachment points for realistic catch mechanics
+### What Makes This Game Innovative and Unique?
 
-- **Adorable Chibi Art Style**: Meticulously crafted pure-CSS frog character featuring:
+Froggy Eats stands out as a revolutionary insect-catching game that combines cutting-edge web technologies with charming gameplay mechanics:
 
-  - Oversized round eyes (32-40px) with white sclera, black pupils, and green borders positioned prominently above the body
-  - Pink rosy cheeks (12-20px) strategically placed for maximum cuteness factor
-  - Stubby little front legs (12-20px) positioned naturally on the sides with 15° rotation for authentic pose
-  - Tiny webbed feet (16-24px) at the bottom for authentic frog anatomy and grounding
-  - Prominent white belly with sophisticated radial gradient shading creating realistic 3D depth effect
-  - Green body (green-300) with proper border styling (green-600) and shadow effects for depth
-  - Animated pink mouth (pink-400) that dynamically opens during tongue actions with smooth CSS transitions
-  - Responsive sizing (160-224px width, 144-208px height) with 1:1 aspect ratio that scales perfectly across all devices
-  - Advanced responsive design with breakpoint-specific scaling (0.8x for <320px screens, optimized for 1024px+ displays)
+**🧠 Advanced Insect AI System**: Six different insect types with mathematically-driven movement patterns:
 
-- **Lifelike Eye Animations**: Realistic blinking system with:
+- 🐛 **Caterpillar (1 point)**: Horizontal back-and-forth motion with edge bouncing and variable speeds (1-2.5px/frame)
+- 🐜 **Ant (3 points)**: Straight falling with dual-speed variants - some slow (0.3-1.0), some fast (1.5-3.5)
+- 🪲 **Ladybird (6 points)**: Walking motion with 1% chance random flight mode featuring slower falling and vertical bobbing
+- 🦗 **Grasshopper (8 points)**: Parabolic jumping mechanics (2% chance per frame) with horizontal movement during jumps
+- 🦟 **Mosquito (10 points)**: Complex infinity-track motion using sine waves with 40px amplitude and horizontal bobbing
+- 🦂 **Scorpion (-5 points & -1 life)**: Penalty insect with fast erratic movement, aggressive zigzag patterns, and random jitter
 
-  - Independent eye blinks using CSS keyframes (frog-blink) with precise scaleY transforms
-  - 3-second animation cycle with natural timing variations (85% open at scaleY(1), 5% closed at scaleY(0.05))
-  - Smooth scaleY transitions that perfectly mimic real blinking behavior with ease-in-out timing
-  - Staggered animation delays (0.5s offset) creating natural asymmetry between left and right eyes
-  - Eyes positioned as separate z-10 elements above the main body for maximum prominence and depth
-  - Continuous blinking throughout gameplay maintaining character liveliness during all game states
+**🎯 Revolutionary Tongue Physics**: Multi-segment collision system with precision targeting:
 
-- **Enhanced Mouth Animation**: Revolutionary uniform inside-out opening and closing effects featuring:
+- Tongue originates from actual frog mouth element using getBoundingClientRect positioning
+- Unlimited extension range with Math.atan2 trajectory calculations for pixel-perfect accuracy
+- Multi-segment collision detection (one hitbox every 10px) along entire tongue length
+- 24px insect hitboxes and 16px tongue segment hitboxes for comprehensive collision coverage
+- Distance-based attachment points for realistic catch mechanics
+- Minimum 50px swipe threshold prevents accidental activations
 
-  - Dynamic scaling animation that starts from tiny (0.1x scale) and grows to full size (1.5x uniform scale)
-  - Multi-stage animation with natural movement progression through 30%, 70%, and 100% keyframes
-  - Vertical positioning adjustment that moves the mouth upward during opening for realistic jaw mechanics
-  - Smooth CSS transitions with ease-out timing for natural biological movement
-  - Perfect synchronization with tongue extension timing for seamless gameplay flow
-  - Uniform scaling (scale instead of separate scaleX/scaleY) for more natural circular mouth opening
-  - Complementary mouth-close animation that reverses the opening sequence for complete mouth lifecycle
-  - Seamless transition between open and closed states maintaining visual continuity
-  - Simplified state management with reliable closing animation that triggers consistently after tongue actions
-  - Improved timing coordination with 400ms delay before mouth closing begins and 300ms smooth closing duration for natural mouth lifecycle
-  - Enhanced animation sequencing that separates tongue retraction from mouth closing for more realistic biological behavior
+**🎨 Pure CSS Artistry**: Entire frog character created without image assets:
 
-- **Cross-Platform Input Mastery**: Seamless interaction across devices:
+- Oversized round eyes (32-40px) with independent blinking animations using CSS keyframes
+- Pink rosy cheeks, white radial gradient belly, and stubby limbs for authentic chibi aesthetic
+- Lifelike blinking system with 3-second cycles and 0.5s staggered delays between eyes
+- Animated mouth with uniform scale-based opening/closing and precise timing coordination
+- Hardware-accelerated animations with transform-origin optimization for smooth 60fps performance
 
-  - Mouse drag controls (onMouseDown, onMouseMove, onMouseUp) for precise desktop interaction
-  - Touch swipe gestures (onTouchStart, onTouchMove, onTouchEnd) optimized for mobile with proper touch array access
-  - Intelligent hit detection within 100px radius of frog center using distance calculations
-  - Unified event handling with clientX/clientY coordinate tracking and container-relative positioning
-  - Mouse leave detection (onMouseLeave) to handle edge cases when cursor exits game area
-  - Proper touch event handling with e.touches[0] access for multi-touch device compatibility
-  - Real-time coordinate conversion from screen space to game container space using getBoundingClientRect
+**⚡ Advanced Game Engine**: Sophisticated 60fps gameplay system:
 
-- **Reddit-Native Gaming**: Built specifically for Reddit's ecosystem:
+- setInterval(16ms) animation loop with real-time collision detection and automatic cleanup
+- Smart spawning system with 10 insect maximum limit maintaining smooth performance
+- Dynamic scoring with animated popups showing points earned/lost at catch locations
+- Comprehensive state management using React hooks for game states, pause system, and menu navigation
+- Automatic off-screen cleanup and memory optimization for sustained gameplay
+- Lives system (3 hearts) with game over detection and state transitions
+- **Progressive Difficulty Scaling**: Every 30 seconds, insects move 15% faster and scorpion spawn rate increases from 10% to 40%
 
-  - Seamless integration within Reddit posts using Devvit Web platform with custom splash screen
-  - Express server with comprehensive /api endpoints (/api/init, /api/increment, /api/decrement) for scoring features
-  - Redis persistence layer for game state, user data, and counter management with atomic operations
-  - Automatic Reddit user authentication via reddit.getCurrentUsername() with no additional login required
-  - Advanced post creation system with moderator menu actions and automatic app installation triggers
-  - Custom splash screen configuration with "Tap to Start" button, background image, and app branding
-  - No external downloads, account creation, or additional setup required - instant play within Reddit
+**🔊 Web Audio Integration**: Real-time sound generation:
 
-- **Responsive Excellence**: Adaptive design for all screen sizes:
+- Oscillator-based "munch" sounds using Web Audio API with frequency sweeps (200Hz→150Hz→100Hz)
+- 0.15s duration with exponential gain ramping for satisfying audio feedback
+- No external audio files required - all sounds generated programmatically
 
-  - Mobile-first approach with viewport meta tag (user-scalable=no, maximum-scale=1.0) preventing zoom issues
-  - Adaptive scaling from 320px phones (0.8x scale) to ultra-wide monitors (400px max on 1024px+ screens)
-  - Portrait and landscape orientation support with optimized heights (50vh for portrait, 60vh default)
-  - 1:1 aspect ratio frog container (.frog-container) with max-width/height constraints and flexbox centering
-  - Special handling for ultra-wide screens (21:9 aspect ratio) with 60vw max-width optimization
-  - Responsive text sizing (text-2xl for insects) and spacing adjustments across all breakpoints
-  - Advanced CSS media queries for precise control across device categories and orientations
+**📱 Cross-Platform Excellence**: Unified input system for all devices:
 
-- **Pure CSS Artistry**: Entire frog created using only CSS and HTML:
-  - No image assets required for lightning-fast loading and instant gameplay
-  - Scalable vector-like quality at any resolution using CSS transforms and relative units
-  - Comprehensive CSS keyframe animations (frog-blink, tongue-extend, tongue-retract, mouth-open, mouth-close, insect-fall, insect-caught)
-  - Beautiful gradient backgrounds (orange-100 to orange-200) and sophisticated shadow effects for visual depth
-  - Transform-based positioning and rotation for natural character poses and realistic movement
-  - Hardware-accelerated animations with transform-origin optimization for smooth 60fps performance
-  - Advanced CSS techniques including radial gradients, border-radius, and z-index layering for professional visual quality
+- Mouse drag controls (onMouseDown/Move/Up) for precise desktop interaction
+- Touch swipe gestures (onTouchStart/Move/End) optimized for mobile devices
+- Intelligent hit detection within 100px radius of frog center
+- Real-time coordinate conversion from screen space to game container space
+- Responsive design with mobile-first approach and viewport optimization
+
+**🌐 Reddit Integration**: Native platform features:
+
+- Built with Devvit Web framework for seamless Reddit post integration
+- Custom splash screen with "Tap to Start" button and app branding
+- Express server backend with REST API endpoints for potential scoring features
+- Automatic Reddit user authentication and context integration
+- Moderator menu actions for effortless post creation and app installation
 
 ### How to Play Froggy Eats
 
-1. **Access the Game**:
+#### Getting Started
+
+1. **Launch the Game**:
 
    - Look for a Froggy Eats post in a subreddit where the app is installed
-   - Click the custom splash screen with "Tap to Start" button to launch the game in full screen
+   - Click the custom splash screen with "Tap to Start" button to launch the game
    - The game loads instantly within the Reddit post interface with no downloads required
    - Your Reddit username is automatically recognized for seamless integration
 
-2. **Meet Your Frog**:
+2. **Home Screen Navigation**:
+   - You'll see a beautiful home screen featuring a large, animated pure-CSS frog character
+   - The frog has oversized round eyes that blink independently with natural timing (3-second cycles)
+   - Pink rosy cheeks, a white gradient belly, and stubby legs create an adorable chibi aesthetic
+   - Click the "Play" button to start the game, or "Exit" to close
 
-   - Your adorable chibi frog sits at the bottom of the screen on a beautiful orange gradient background
-   - Notice the oversized round eyes with white sclera and green borders that blink independently every 3 seconds
-   - Observe the peaceful expression with pink rosy cheeks positioned for maximum cuteness
-   - The prominent white belly features sophisticated radial gradient shading for realistic 3D depth
-   - Stubby front legs and tiny webbed feet complete the authentic frog anatomy
-   - The frog scales responsively with 1:1 aspect ratio across all devices
+#### Understanding the Game
 
-3. **Watch the Insects Fall**:
+3. **Meet Your Frog**:
 
-   - Five different insect types (🐛🦗🐜🪲🦟) continuously fall from the top of the screen
-   - New insect batches (2-5 insects) spawn every 3 seconds with randomized positions across screen width
-   - Each insect falls at varied speeds creating dynamic gameplay challenges
-   - Insects gently sway side-to-side as they fall with smooth CSS animations
-   - Smart spawning system maintains maximum of 10 insects on screen for optimal performance
-   - Insects that reach the bottom are automatically cleaned up to prevent memory issues
+   - Your chibi frog sits at the bottom of the screen on an orange gradient background
+   - The frog features lifelike blinking animations and responsive mouth movements
+   - Notice the precise mouth positioning that serves as the origin point for tongue attacks
+   - The frog scales perfectly across all devices with responsive 1:1 aspect ratio
 
-4. **Master the Tongue Controls**:
+4. **Know Your Targets** - Six different insect types with unique behaviors:
 
-   - **Desktop**: Click and drag from the frog area (within 100px of center) using mouse controls
-   - **Mobile**: Touch and swipe from the frog area using finger gestures with full touch support
-   - **Activation Zone**: Must start swipe within 100px radius of frog center to trigger tongue action
-   - **Minimum Distance**: Swipe at least 50px to activate tongue (prevents accidental triggers)
-   - **Real-time Preview**: See tongue direction and distance calculated in real-time during swipe
-   - **Cross-Platform**: Unified event handling works seamlessly on desktop and mobile devices
+   - **🐛 Caterpillar (1 point)**: Moves horizontally back and forth while falling, bouncing off screen edges
+   - **🐜 Ant (3 points)**: Falls straight down with varying speeds - some slow (0.3-1.0), some fast (1.5-3.5)
+   - **🪲 Ladybird (6 points)**: Walks horizontally and randomly enters flight mode with slower falling and vertical bobbing
+   - **🦗 Grasshopper (8 points)**: Performs parabolic jumps with horizontal movement while still falling slowly
+   - **🦟 Mosquito (10 points)**: Follows complex infinity-track motion with amplitude variations and horizontal bobbing
+   - **🦂 Scorpion (-5 points & -1 life)**: **AVOID!** This dangerous penalty insect costs you points AND a life when caught
 
-5. **Catch the Insects**:
+5. **Lives System**:
 
-   - **Precise Aiming**: Swipe toward falling insects to extend tongue in that exact direction
-   - **Multi-Segment Collision**: Tongue creates multiple hitboxes along its length for comprehensive collision detection
-   - **Instant Consumption**: Successfully caught insects are immediately eaten by the frog and disappear
-   - **Audio Feedback**: Each catch triggers satisfying "munch" sound using Web Audio API
-   - **Visual Feedback**: Caught insects highlight with special animation effects before disappearing
-   - **Distance-Based Attachment**: Insects attach at the collision point along the tongue for realistic mechanics
+   - You start with 3 lives, displayed as heart icons in the top-right corner
+   - Each time you catch a scorpion (🦂), you lose 1 life AND 5 points
+   - When you lose all 3 lives, the game ends and shows your final score
+   - Lives are shown with red hearts - filled hearts indicate remaining lives, grayed-out hearts show lost lives
 
-6. **Understand the Advanced Mechanics**:
+6. **Spawning System**:
+   - New batches of 2-5 insects spawn every 3 seconds from the top of the screen
+   - Maximum of 10 insects on screen at once for optimal 60fps performance
+   - Insects automatically disappear when they fall off the bottom of the screen
 
-   - **Tongue Origin**: Tongue starts precisely from frog's mouth center using accurate positioning calculations
-   - **Unlimited Range**: Longer swipes create longer tongue extensions with no maximum distance limit
-   - **Animation Timing**: 200ms delay before tongue appears, then smooth extension/retraction cycle with improved timing coordination
-   - **Mouth Synchronization**: Frog's mouth opens during tongue actions with inside-out scaling animation and closes smoothly with enhanced timing (400ms delay before closing begins)
-   - **Multi-Point Collision**: Multiple collision segments along tongue length enable catches anywhere along the tongue
-   - **Instant Gratification**: Caught insects disappear immediately for satisfying gameplay feedback
+#### Mastering the Controls
 
-7. **Experience the Visual Polish**:
+7. **Input Methods**:
 
-   - **Smooth Animations**: Hardware-accelerated CSS keyframes for 60fps performance
-   - **Tongue Design**: Pink gradient with rounded tip, proper height, and shadow effects
-   - **Eye Blinking**: Independent eye animations with natural timing variations
-   - **Enhanced Mouth Animation**: Uniform inside-out opening and closing effects with natural circular scaling, smooth transitions, and improved timing synchronization for realistic biological behavior
-   - **Responsive Scaling**: Adaptive design from mobile phones to ultra-wide monitors
-   - **Performance Optimization**: Efficient game loop with collision detection and cleanup
-   - **Clean Visual Design**: Polished appearance with attention to visual details
+   - **Desktop**: Click and drag from the frog area using your mouse
+   - **Mobile**: Touch and swipe from the frog area using finger gestures
+   - **Activation Zone**: Must start within 100px radius of the frog's center
+   - **Minimum Distance**: Swipe at least 50px to activate the tongue (prevents accidental activations)
+   - **Unlimited Range**: Tongue can extend across the entire screen for long-distance catches
 
-8. **Master Advanced Techniques**:
-   - **Predictive Aiming**: Lead your shots by calculating where insects will be during tongue travel time
-   - **Quick Reflexes**: Use fast, short swipes for nearby insects about to escape off-screen
-   - **Long-Range Catches**: Utilize unlimited tongue range for dramatic catches of high-altitude insects
-   - **Batch Strategy**: Target multiple insects from the same spawn batch
-   - **Timing Mastery**: Perfect the tongue timing cycle for maximum efficiency
-   - **Multi-Segment Strategy**: Use the tongue's collision segments to catch insects along its entire length
+8. **Tongue Mechanics**:
+   - Swipe toward falling insects to extend the pink tongue in that direction
+   - The tongue has multiple collision segments (one every 10px) along its entire length
+   - When the tongue touches an insect anywhere along its path, it's instantly caught and eaten
+   - Each successful catch triggers a satisfying "munch" sound effect (200Hz to 100Hz frequency sweep)
+   - Color-coded score popups appear at the catch location showing points earned or lost
+   - Caught insects disappear immediately for instant satisfaction
+
+#### Game Features & Interface
+
+9. **User Interface**:
+
+   - **Lives Display**: Heart icons showing remaining lives (top-right corner)
+   - **Score Display**: Real-time score tracking in the top-right with animated glow effects and trophy icon
+   - **Hamburger Menu**: Access pause, restart, and home options via the 3-line menu (top-left corner)
+   - **Pause System**: Freeze all game action and insect spawning with full-screen overlay
+   - **Responsive Design**: Optimized for both desktop and mobile with touch-friendly controls
+
+10. **Game States**:
+
+    - **Home Screen**: Animated frog with Play/Exit buttons
+    - **Playing**: Active gameplay with falling insects and tongue mechanics
+    - **Paused**: Overlay screen with resume option and menu access
+    - **Game Over**: Final score display with Play Again/Home options when all lives are lost
+
+11. **Visual & Audio Polish**:
+    - Smooth 60fps animations with hardware-accelerated CSS keyframes
+    - Lifelike frog animations including independent eye blinking and mouth opening/closing
+    - Web Audio API-generated sound effects with no external audio files required
+    - Pure CSS artwork with no image assets for instant loading
+
+#### Advanced Strategies
+
+12. **Pro Tips for High Scores**:
+    - **Predictive Aiming**: Lead your shots for moving insects, especially jumping grasshoppers
+    - **Priority Targeting**: Focus on high-value mosquitoes (10 pts) and grasshoppers (8 pts) first
+    - **Penalty Avoidance**: Stay away from scorpions (🦂) as they cost you 5 points AND a life!
+    - **Pattern Recognition**: Learn each insect's unique movement behavior for better timing
+    - **Quick Reflexes**: Use fast swipes for insects about to escape off-screen
+    - **Long-Range Mastery**: Utilize unlimited tongue range for dramatic cross-screen catches
+    - **Batch Management**: Watch for new spawns and prioritize clearing high-value targets quickly
+    - **Life Conservation**: Avoid scorpions at all costs - losing lives ends the game permanently
+    - **Difficulty Awareness**: Every 30 seconds the game gets harder - insects move 15% faster and more scorpions spawn
+    - **Time Management**: Plan your strategy around the progressive difficulty increases
 
 ### Current Features
 
-- **Complete Insect-Catching Game**: Fully functional gameplay with continuous insect spawning, multi-segment collision detection, and instant consumption mechanics
-- **Five Insect Types**: Diverse insects (🐛🦗🐜🪲🦟) with randomized spawning, varied falling speeds, and unique movement patterns
-- **Advanced Spawning System**: Intelligent batch spawning with performance optimization and automatic cleanup
-- **Precision Tongue Physics**: Mouth-to-target trajectory calculation with unlimited range and accurate positioning
-- **Multi-Segment Collision System**: Advanced collision detection with multiple hitboxes along tongue length for comprehensive coverage
-- **Web Audio Integration**: Dynamic munch sound generation using Web Audio API with frequency sweeps and gain control
-- **Advanced Animation System**: CSS keyframe-based animations with hardware acceleration for smooth 60fps performance
-- **Enhanced Mouth Animation**: Uniform inside-out opening and closing effects with improved timing synchronization, simplified state management for reliable animations, and enhanced animation sequencing for natural biological behavior
-- **Cross-Platform Input Mastery**: Unified mouse and touch event handling with proper coordinate conversion
-- **Visual Excellence**: Pink gradient tongue with rounded tip, shadow effects, and optimized transforms
-- **Lifelike Character Design**: Independent eye blinking, enhanced mouth opening/closing synchronization, and continuous animations
-- **Pure CSS Artistry**: Entire frog character built without image assets for instant loading and scalability
-- **Performance Optimization**: Efficient game loop with collision detection, automatic cleanup, and memory management
-- **Clean Visual Design**: Polished appearance with attention to visual details and smooth animations
-- **Mobile Excellence**: Touch-friendly controls, viewport optimization, responsive scaling, and proper touch handling
-- **Responsive Architecture**: Adaptive design from phones to ultra-wide monitors with breakpoint optimizations
-- **Reddit Native Integration**: Seamless Devvit Web platform with custom splash screen and automatic post creation
-- **Robust Backend Infrastructure**: Express server with API endpoints, Redis persistence, and Reddit authentication
-- **TypeScript Excellence**: Shared type definitions, strict type checking, and full client-server type safety
+**🎮 Complete Game Experience**
+
+- **Home Screen**: Beautiful animated frog character with pure-CSS artwork and menu navigation
+- **Game States**: Seamless transitions between home ('home') and gameplay ('playing') states
+- **Menu System**: Comprehensive hamburger menu (3-line icon) with pause/resume, restart, and home navigation
+- **Game Loop**: Smooth 60fps gameplay with 16ms intervals for efficient collision detection and automatic cleanup
+- **Lives System**: Player starts with 3 lives (currently implemented in state management)
+
+**🐸 Adorable Frog Character**
+
+- **Pure CSS Art**: Entire frog crafted using only CSS and HTML for instant loading (no image assets)
+- **Chibi Style**: Oversized eyes (32-40px), pink cheeks, white radial gradient belly, and stubby limbs
+- **Lifelike Animations**: Independent eye blinking with 3-second cycles and 0.5s staggered delay
+- **Enhanced Mouth**: Uniform scale-based opening/closing with precise timing coordination
+- **Responsive Design**: Perfect 1:1 aspect ratio scaling with breakpoint-specific optimizations
+
+**🦗 Six Unique Insect Types**
+
+- **🐛 Caterpillar (1 point)**: Horizontal back-and-forth movement (1-2.5px/frame) with edge bouncing
+- **🐜 Ant (3 points)**: Straight falling with variable speeds (0.3-1.0 slow, 1.5-3.5 fast variants)
+- **🪲 Ladybird (6 points)**: Walking motion with 1% chance random flight mode and vertical bobbing
+- **🦗 Grasshopper (8 points)**: Parabolic jumping (2% chance per frame) with horizontal movement
+- **🦟 Mosquito (10 points)**: Complex infinity-track motion with 40px amplitude and horizontal bobbing
+- **🦂 Scorpion (-5 points)**: Penalty insect with fast erratic movement, aggressive zigzag, and random jitter
+
+**🎯 Advanced Gameplay Mechanics**
+
+- **Precision Tongue Physics**: Math.atan2 trajectory calculation from mouth center with unlimited range
+- **Multi-Segment Collision**: 24px insect hitboxes and 16px tongue segment hitboxes (one every 10px)
+- **Dynamic Spawning**: Intelligent batch spawning (2-5 insects every 3 seconds, 10 max limit)
+- **Instant Consumption**: Caught insects disappear immediately when tongue retracts
+- **Web Audio Integration**: Oscillator-based "munch" sounds (200Hz→150Hz→100Hz frequency sweep)
+
+**📱 Cross-Platform Excellence**
+
+- **Unified Input**: Mouse (onMouseDown/Move/Up) and touch (onTouchStart/Move/End) event handling
+- **Mobile Optimization**: Viewport meta tag with user-scalable=no and maximum-scale=1.0
+- **Responsive Scaling**: 0.8x scale for <320px, optimized for 1024px+ with 400px max container
+- **Performance**: Hardware-accelerated CSS animations with transform-origin optimization
+
+**🏆 Scoring & Feedback**
+
+- **Dynamic Scoring**: Point-based system (1/3/6/8/10/-5) with animated popups at catch locations
+- **Real-time Display**: Score tracking with animated glow effects and trophy icon (top-right)
+- **Visual Feedback**: Color-coded score popups (red for penalties, green/blue/orange/purple by point value)
+- **Audio Feedback**: Web Audio API munch sounds with 0.15s duration and exponential gain ramp
+- **Progressive Difficulty**: Every 30 seconds, all insects move 15% faster and scorpion spawn rate increases
+
+**🌐 Reddit Integration**
+
+- **Devvit Platform**: Built with Devvit Web framework and Express server backend
+- **Custom Splash Screen**: "Tap to Start" button with background image and app branding
+- **Automatic Posts**: Server creates posts via reddit.submitCustomPost() with splash configuration
+- **User Context**: Reddit username integration via reddit.getCurrentUsername()
+- **Express Backend**: REST API endpoints (/api/init, /api/increment, /api/decrement) with Redis persistence
 
 ### Development Notes
 
-The app is a complete, production-ready insect-catching game with robust backend infrastructure:
+Froggy Eats is a complete, production-ready insect-catching game built with modern web technologies:
 
-- **Complete Game Implementation**: Fully functional insect spawning system, multi-segment collision detection, instant consumption mechanics, and Web Audio API sound effects
-- **Advanced State Management**: Comprehensive insect lifecycle with spawn, movement, collision detection, instant removal upon catch, automatic cleanup, and enhanced mouth animation state management with simplified timing coordination
-- **Robust API Architecture**: Production-ready REST endpoints with proper error handling, JSON middleware, and TypeScript integration
-- **Redis Integration**: Persistent data storage with atomic operations for game state and user progress tracking
-- **Authentication System**: Seamless Reddit user context and username retrieval with automatic session management
-- **Post Management System**: Advanced post creation with custom splash screen configuration and moderator menu actions
-- **Express Server Infrastructure**: Full REST API with comprehensive error handling and middleware stack
-- **Type Safety**: Shared type definitions between client and server ensuring compile-time safety
-- **Performance Engineering**: Optimized game loop with efficient collision detection and automatic cleanup
-- **Advanced Animation System**: Hardware-accelerated CSS keyframes with transform optimization, reliable animation sequencing, and enhanced timing synchronization for natural biological animations
-- **Responsive Architecture**: Mobile-first design with comprehensive viewport optimization and cross-platform input handling
-- **Build System**: Vite-powered build pipeline with TypeScript project references and optimized production bundles
+**🏗️ Architecture**
 
-The game is fully production-ready with all core mechanics implemented and tested. The backend infrastructure supports immediate deployment and is architected for future enhancements like scoring systems, leaderboards, and multiplayer features.
+- **Client-Server Split**: React 19.1.0 frontend with Express 5.1.0 backend, connected via REST API
+- **Type Safety**: Shared TypeScript definitions in src/shared/types/api.ts
+- **Build System**: Vite 6.2.4 pipeline with project references and optimized bundles
+- **State Management**: React hooks (useState, useRef, useCallback, useEffect) for comprehensive game state management
+
+**🎮 Game Engine**
+
+- **60fps Game Loop**: setInterval(16ms) animation system with real-time collision detection and automatic cleanup
+- **Advanced Physics**: Math-based insect movement patterns with unique behaviors per species and Math.atan2 tongue trajectory calculations
+- **Precision Collision Detection**: Multi-segment hitbox system (24px insects, 16px tongue segments every 10px) for accurate catches
+- **Performance Optimization**: Smart spawning limits (10 max insects), automatic off-screen cleanup, and efficient state management
+- **Progressive Difficulty**: Dynamic scaling system that increases insect speed by 15% and scorpion spawn rate every 30 seconds
+
+**🎨 Visual System**
+
+- **Pure CSS Art**: Entire frog character crafted with CSS transforms, gradients, and border-radius - no image assets required
+- **Hardware Acceleration**: CSS keyframe animations (@keyframes) with transform-origin optimization for smooth 60fps performance
+- **Responsive Design**: Mobile-first approach with Tailwind CSS 4.1.6 and comprehensive media queries for all screen sizes
+- **Advanced Animation Pipeline**: Complex timing coordination (200ms delays, 300ms durations) for seamless mouth/tongue synchronization
+
+**🌐 Reddit Integration**
+
+- **Devvit Platform**: @devvit/web 0.12.1 with automatic post creation and custom splash screens
+- **Seamless Authentication**: reddit.getCurrentUsername() and context.postId integration for instant user recognition
+- **Custom Splash Screen**: Engaging "Tap to Start" interface with background assets for maximum user engagement
+- **Moderator Tools**: Built-in menu actions (/internal/menu/post-create) for effortless post creation and app installation triggers
+
+**🔧 Technical Implementation**
+
+- **Express Server**: RESTful API with comprehensive middleware (express.json(), express.urlencoded(), express.text())
+- **Redis Integration**: redis.get(), redis.incrBy() for persistent backend data storage and counter management
+- **Web Audio API**: Real-time AudioContext with oscillator frequency sweeps (200Hz→150Hz→100Hz) and exponential gain ramping
+- **Cross-Platform Input**: Unified mouse/touch event handling with precise getBoundingClientRect() coordinate conversion for seamless desktop and mobile interaction
+
+The game is fully production-ready with all core mechanics implemented and tested. The modular architecture supports future enhancements like persistent high scores, leaderboards, and additional game modes.
 
 ### Technical Stack
 

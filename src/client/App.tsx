@@ -28,6 +28,9 @@ interface Insect {
   isJumping?: boolean; // Whether currently in a jump
   // For walking motion (ants, ladybirds)
   walkDirection?: number; // Walking direction (-1 or 1)
+  // For caterpillar horizontal motion
+  horizontalDirection?: number; // Horizontal movement direction (-1 or 1)
+  horizontalSpeed?: number; // Speed of horizontal movement
   // For ladybird flying
   isFlying?: boolean; // Whether ladybird is currently flying
   flyTime?: number; // Time remaining in flight mode
@@ -53,13 +56,83 @@ export const App = () => {
   const [mouthOpen, setMouthOpen] = useState(false);
   const [mouthClosing, setMouthClosing] = useState(false);
   const [insects, setInsects] = useState<Insect[]>([]);
+  const [score, setScore] = useState(0);
+  const [scorePopups, setScorePopups] = useState<
+    { id: number; points: number; x: number; y: number }[]
+  >([]);
+  const [isPaused, setIsPaused] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
+  const [gameState, setGameState] = useState<'home' | 'playing' | 'gameOver'>('home');
+  const [lives, setLives] = useState(3);
+  const [gameTime, setGameTime] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const frogRef = useRef<HTMLDivElement>(null);
   const mouthRef = useRef<HTMLDivElement>(null);
   const insectIdRef = useRef(0);
+  const popupIdRef = useRef(0);
 
-  // Insect types with emojis
-  const insectTypes = ['🐛', '🦗', '🐜', '🪲', '🦟'];
+  // Insect types with emojis - firefly removed (FIXED VERSION)
+  const insectTypes = ['🐛', '🦗', '🐜', '🪲', '🦟', '🦂'];
+
+  // Point values for each insect type
+  const getInsectPoints = (insectType: string): number => {
+    switch (insectType) {
+      case '🐛':
+        return 1; // Caterpillar
+      case '🐜':
+        return 3; // Ant
+      case '🪲':
+        return 6; // Ladybird
+      case '🦗':
+        return 8; // Grasshopper
+      case '🦟':
+        return 10; // Mosquito
+      case '🦂':
+        return -5; // Wild Scorpion (penalty)
+      default:
+        return 1;
+    }
+  };
+
+  // Menu handler functions
+  const handlePause = useCallback(() => {
+    setIsPaused(!isPaused);
+    setShowMenu(false);
+  }, [isPaused]);
+
+  const handleRestart = useCallback(() => {
+    setScore(0);
+    setInsects([]);
+    setScorePopups([]);
+    setIsPaused(false);
+    setShowMenu(false);
+    setLives(3);
+    setGameTime(0);
+    insectIdRef.current = 0;
+    popupIdRef.current = 0;
+  }, []);
+
+  const handleHome = useCallback(() => {
+    setGameState('home');
+    setIsPaused(false);
+    setShowMenu(false);
+    handleRestart();
+  }, [handleRestart]);
+
+  const handlePlay = useCallback(() => {
+    setGameState('playing');
+    handleRestart();
+  }, [handleRestart]);
+
+  const handleExit = useCallback(() => {
+    if (window.confirm('Are you sure you want to exit the game?')) {
+      window.close(); // This will attempt to close the window/tab
+    }
+  }, []);
+
+  const toggleMenu = useCallback(() => {
+    setShowMenu(!showMenu);
+  }, [showMenu]);
 
   // Create munching sound effect
   const playMunchSound = useCallback(() => {
@@ -105,14 +178,30 @@ export const App = () => {
       if (!containerRect) return prev;
 
       for (let i = 0; i < actualInsects; i++) {
-        const insectType = insectTypes[Math.floor(Math.random() * insectTypes.length)] || '🐛';
+        // Progressive difficulty: increase scorpion probability over time
+        const difficultyLevel = Math.floor(gameTime / 30); // Increase difficulty every 30 seconds
+        const scorpionChance = Math.min(0.1 + difficultyLevel * 0.05, 0.4); // Start at 10%, max 40%
+
+        let insectType;
+        if (Math.random() < scorpionChance) {
+          insectType = '🦂'; // Force scorpion based on difficulty
+        } else {
+          // Choose from other insects (excluding scorpion)
+          const otherInsects = insectTypes.filter((type) => type !== '🦂');
+          insectType = otherInsects[Math.floor(Math.random() * otherInsects.length)] || '🐛';
+        }
+
         const startX = Math.random() * containerRect.width;
+
+        // Progressive speed increase for all insects
+        const baseSpeed = 0.5 + Math.random() * 1.5;
+        const speedMultiplier = 1 + difficultyLevel * 0.15; // Increase speed by 15% every 30 seconds
 
         const baseInsect = {
           id: insectIdRef.current++,
           x: startX,
           y: -20 - i * 30, // Spread them out vertically
-          speed: 0.5 + Math.random() * 1.5,
+          speed: baseSpeed * speedMultiplier,
           type: insectType,
           caught: false,
         };
@@ -134,9 +223,11 @@ export const App = () => {
               isJumping: false,
             };
             break;
-          case '🐜': // Ant - walking
+          case '🐜': // Ant - straight falling with varying speeds and progressive difficulty
+            const antBaseSpeed =
+              Math.random() > 0.5 ? 0.3 + Math.random() * 0.7 : 1.5 + Math.random() * 2;
             typeSpecificProps = {
-              walkDirection: Math.random() > 0.5 ? 1 : -1,
+              speed: antBaseSpeed * speedMultiplier, // Apply progressive difficulty to ant speeds too
             };
             break;
           case '🪲': // Ladybird - walking + flying
@@ -144,6 +235,19 @@ export const App = () => {
               walkDirection: Math.random() > 0.5 ? 1 : -1,
               isFlying: false,
               flyTime: 0,
+            };
+            break;
+          case '🐛': // Caterpillar - horizontal back and forth motion with progressive speed
+            typeSpecificProps = {
+              horizontalDirection: Math.random() > 0.5 ? 1 : -1,
+              horizontalSpeed: (1 + Math.random() * 1.5) * speedMultiplier, // Progressive horizontal speed
+            };
+            break;
+          case '🦂': // Wild Scorpion - fast erratic movement with progressive speed
+            typeSpecificProps = {
+              horizontalDirection: Math.random() > 0.5 ? 1 : -1,
+              horizontalSpeed: (2 + Math.random() * 2) * speedMultiplier, // Progressive speed increase
+              time: 0, // For erratic movement timing
             };
             break;
         }
@@ -156,7 +260,7 @@ export const App = () => {
 
       return [...prev, ...newInsects];
     });
-  }, [insectTypes]);
+  }, [insectTypes, gameTime]);
 
   // Individual insect hitbox creation
   const createInsectHitbox = (insect: Insect): InsectHitbox => ({
@@ -248,6 +352,27 @@ export const App = () => {
           const collision = collisions.find((c) => c.insectId === insect.id);
           if (collision && !insect.caught) {
             playMunchSound();
+
+            // Add points and create score popup
+            const points = getInsectPoints(insect.type);
+            setScore((currentScore) => currentScore + points);
+
+            // Check if it's a scorpion and reduce lives
+            if (insect.type === '🦂') {
+              setLives((currentLives) => Math.max(0, currentLives - 1));
+            }
+
+            // Create score popup at insect position
+            setScorePopups((currentPopups) => [
+              ...currentPopups,
+              {
+                id: popupIdRef.current++,
+                points,
+                x: insect.x,
+                y: insect.y,
+              },
+            ]);
+
             return {
               ...insect,
               caught: true,
@@ -263,6 +388,8 @@ export const App = () => {
 
   // Update insect positions
   useEffect(() => {
+    if (gameState !== 'playing' || isPaused || lives <= 0) return; // Don't update when not playing, paused, or game over
+
     const interval = setInterval(() => {
       setInsects(
         (prev) =>
@@ -351,15 +478,11 @@ export const App = () => {
                     }
                     break;
 
-                  case '🐜': // Ant - walking motion
-                    if (insect.walkDirection !== undefined) {
-                      return {
-                        ...insect,
-                        x: insect.x + insect.walkDirection * 1.5, // Horizontal walking
-                        y: insect.y + insect.speed,
-                      };
-                    }
-                    break;
+                  case '🐜': // Ant - straight falling with varying speeds
+                    return {
+                      ...insect,
+                      y: insect.y + insect.speed, // Just straight falling, speed varies per ant
+                    };
 
                   case '🪲': // Ladybird - walking + random flying
                     if (
@@ -407,10 +530,85 @@ export const App = () => {
                     }
                     break;
 
-                  default: // 🐛 - Normal falling movement
+                  case '🐛': // Caterpillar - horizontal back and forth motion
+                    if (
+                      insect.horizontalDirection === undefined ||
+                      insect.horizontalSpeed === undefined
+                    ) {
+                      // Initialize horizontal movement properties if not set
+                      return {
+                        ...insect,
+                        horizontalDirection: Math.random() > 0.5 ? 1 : -1,
+                        horizontalSpeed: 1 + Math.random() * 1.5, // Random speed between 1-2.5
+                        y: insect.y + insect.speed,
+                      };
+                    }
+
+                    let newHorizontalDirection = insect.horizontalDirection;
+                    const containerWidth =
+                      containerRef.current?.getBoundingClientRect().width || 400;
+
+                    // Check boundaries and reverse direction if needed
+                    if (insect.x <= 20 && newHorizontalDirection === -1) {
+                      newHorizontalDirection = 1;
+                    } else if (insect.x >= containerWidth - 20 && newHorizontalDirection === 1) {
+                      newHorizontalDirection = -1;
+                    }
+
                     return {
                       ...insect,
+                      x: insect.x + newHorizontalDirection * insect.horizontalSpeed,
                       y: insect.y + insect.speed,
+                      horizontalDirection: newHorizontalDirection,
+                    };
+
+                  case '🦂': // Wild Scorpion - fast erratic movement
+                    if (
+                      insect.horizontalDirection === undefined ||
+                      insect.horizontalSpeed === undefined ||
+                      insect.time === undefined
+                    ) {
+                      // Initialize wild insect properties if not set
+                      return {
+                        ...insect,
+                        horizontalDirection: Math.random() > 0.5 ? 1 : -1,
+                        horizontalSpeed: 2 + Math.random() * 2, // Fast speed between 2-4
+                        time: 0,
+                        y: insect.y + insect.speed,
+                      };
+                    }
+
+                    let newWildDirection = insect.horizontalDirection;
+                    const newWildTime = insect.time + 0.2; // Fast timing
+                    const wildContainerWidth =
+                      containerRef.current?.getBoundingClientRect().width || 400;
+
+                    // Frequent random direction changes (20% chance each frame for very erratic movement)
+                    if (Math.random() < 0.2) {
+                      newWildDirection = Math.random() > 0.5 ? 1 : -1;
+                    }
+
+                    // Check boundaries and reverse direction if needed
+                    if (insect.x <= 20 && newWildDirection === -1) {
+                      newWildDirection = 1;
+                    } else if (insect.x >= wildContainerWidth - 20 && newWildDirection === 1) {
+                      newWildDirection = -1;
+                    }
+
+                    // Fast erratic movement with aggressive zigzag
+                    const wildBob = Math.sin(newWildTime * 10) * 2; // Aggressive vertical movement
+                    const horizontalMovement = newWildDirection * insect.horizontalSpeed;
+
+                    // Add aggressive jitter for unpredictable movement
+                    const wildJitterX = (Math.random() - 0.5) * 3; // Strong horizontal jitter
+                    const wildJitterY = (Math.random() - 0.5) * 2; // Strong vertical jitter
+
+                    return {
+                      ...insect,
+                      x: insect.x + horizontalMovement + wildJitterX,
+                      y: insect.y + insect.speed + wildBob + wildJitterY,
+                      horizontalDirection: newWildDirection,
+                      time: newWildTime,
                     };
                 }
 
@@ -429,10 +627,12 @@ export const App = () => {
     }, 16); // ~60fps
 
     return () => clearInterval(interval);
-  }, [checkCollisions]);
+  }, [checkCollisions, isPaused, gameState, lives]);
 
   // Spawn insects continuously in batches
   useEffect(() => {
+    if (gameState !== 'playing' || isPaused || lives <= 0) return; // Don't spawn when not playing, paused, or game over
+
     // Spawn initial batch immediately
     spawnInsectBatch();
 
@@ -441,43 +641,78 @@ export const App = () => {
     }, 3000); // Every 3 seconds
 
     return () => clearInterval(interval);
-  }, [spawnInsectBatch]);
+  }, [spawnInsectBatch, isPaused, gameState, lives]);
 
-  const handleSwipeStart = useCallback((clientX: number, clientY: number) => {
-    if (!frogRef.current || !containerRef.current || !mouthRef.current) return;
+  // Clean up score popups after animation
+  useEffect(() => {
+    if (scorePopups.length > 0) {
+      const timeout = setTimeout(() => {
+        setScorePopups((prev) => prev.slice(1)); // Remove the oldest popup
+      }, 1000); // Remove after 1 second
 
-    const frogRect = frogRef.current.getBoundingClientRect();
-    const containerRect = containerRef.current.getBoundingClientRect();
-    const mouthRect = mouthRef.current.getBoundingClientRect();
-
-    // Check if swipe starts from frog area
-    const frogCenterX = frogRect.left + frogRect.width / 2;
-    const frogCenterY = frogRect.top + frogRect.height / 2;
-
-    const distanceFromFrog = Math.sqrt(
-      Math.pow(clientX - frogCenterX, 2) + Math.pow(clientY - frogCenterY, 2)
-    );
-
-    // Only start swipe if within frog area (within 100px of center)
-    if (distanceFromFrog <= 100) {
-      // Position tongue to start from actual mouth element position
-      const mouthX = mouthRect.left + mouthRect.width / 2 - containerRect.left;
-      const mouthY = mouthRect.top + mouthRect.height / 2 - containerRect.top;
-
-      setTongueState({
-        isActive: false,
-        startX: mouthX,
-        startY: mouthY,
-        endX: mouthX, // Start with mouth position
-        endY: mouthY,
-        angle: 0,
-        distance: 0,
-      });
+      return () => clearTimeout(timeout);
     }
-  }, []);
+  }, [scorePopups]);
+
+  // Track game time for progressive difficulty
+  useEffect(() => {
+    if (gameState === 'playing' && !isPaused && lives > 0) {
+      const interval = setInterval(() => {
+        setGameTime((prevTime) => prevTime + 1);
+      }, 1000); // Increment every second
+
+      return () => clearInterval(interval);
+    }
+  }, [gameState, isPaused, lives]);
+
+  // Check for game over when lives reach 0
+  useEffect(() => {
+    if (lives <= 0 && gameState === 'playing') {
+      setGameState('gameOver');
+      setIsPaused(true);
+    }
+  }, [lives, gameState]);
+
+  const handleSwipeStart = useCallback(
+    (clientX: number, clientY: number) => {
+      if (gameState !== 'playing' || isPaused || lives <= 0) return; // Don't allow interactions when not playing, paused, or game over
+      if (!frogRef.current || !containerRef.current || !mouthRef.current) return;
+
+      const frogRect = frogRef.current.getBoundingClientRect();
+      const containerRect = containerRef.current.getBoundingClientRect();
+      const mouthRect = mouthRef.current.getBoundingClientRect();
+
+      // Check if swipe starts from frog area
+      const frogCenterX = frogRect.left + frogRect.width / 2;
+      const frogCenterY = frogRect.top + frogRect.height / 2;
+
+      const distanceFromFrog = Math.sqrt(
+        Math.pow(clientX - frogCenterX, 2) + Math.pow(clientY - frogCenterY, 2)
+      );
+
+      // Only start swipe if within frog area (within 100px of center)
+      if (distanceFromFrog <= 100) {
+        // Position tongue to start from actual mouth element position
+        const mouthX = mouthRect.left + mouthRect.width / 2 - containerRect.left;
+        const mouthY = mouthRect.top + mouthRect.height / 2 - containerRect.top;
+
+        setTongueState({
+          isActive: false,
+          startX: mouthX,
+          startY: mouthY,
+          endX: mouthX, // Start with mouth position
+          endY: mouthY,
+          angle: 0,
+          distance: 0,
+        });
+      }
+    },
+    [isPaused, gameState, lives]
+  );
 
   const handleSwipeMove = useCallback(
     (clientX: number, clientY: number) => {
+      if (gameState !== 'playing' || isPaused || lives <= 0) return; // Don't allow interactions when not playing, paused, or game over
       if (!tongueState || !containerRef.current) return;
 
       const containerRect = containerRef.current.getBoundingClientRect();
@@ -494,10 +729,11 @@ export const App = () => {
           : null
       );
     },
-    [tongueState]
+    [tongueState, isPaused, gameState, lives]
   );
 
   const handleSwipeEnd = useCallback(() => {
+    if (gameState !== 'playing' || isPaused || lives <= 0) return; // Don't allow interactions when not playing, paused, or game over
     if (!tongueState || !mouthRef.current || !containerRef.current) return;
 
     // Calculate trajectory from actual mouth position to swipe end point
@@ -560,7 +796,7 @@ export const App = () => {
         setMouthClosing(false);
       }, 300);
     }
-  }, [tongueState]);
+  }, [tongueState, isPaused, gameState, lives]);
 
   // Mouse events
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -594,6 +830,113 @@ export const App = () => {
     handleSwipeEnd();
   };
 
+  // Game Over Screen Component
+  if (gameState === 'gameOver') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-red-100 to-red-200 p-4">
+        {/* Game Over Message */}
+        <div className="mb-8 text-center">
+          <div className="text-6xl mb-4">💀</div>
+          <h1 className="text-4xl font-bold text-red-800 mb-2">Game Over!</h1>
+          <p className="text-xl text-red-600 mb-4">You caught too many scorpions!</p>
+          <div className="bg-white/90 backdrop-blur-sm rounded-xl px-6 py-4 shadow-lg border-2 border-red-500">
+            <div className="text-2xl font-bold text-red-700">Final Score: {score}</div>
+          </div>
+        </div>
+
+        {/* Menu Buttons */}
+        <div className="flex flex-col gap-3">
+          <button
+            onClick={handlePlay}
+            className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 text-lg"
+          >
+            Play Again
+          </button>
+          <button
+            onClick={() => setGameState('home')}
+            className="bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 text-lg"
+          >
+            Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Home Screen Component
+  if (gameState === 'home') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-green-100 to-green-200 p-4">
+        {/* Frog Art */}
+        <div className="mb-8 relative">
+          <div className="relative">
+            {/* Big round eyes */}
+            <div className="absolute -top-1 left-6 w-8 h-8 bg-white rounded-full border-2 border-green-600 flex items-center justify-center z-10">
+              <div className="w-5 h-5 bg-black rounded-full animate-frog-blink"></div>
+            </div>
+            <div className="absolute -top-1 right-6 w-8 h-8 bg-white rounded-full border-2 border-green-600 flex items-center justify-center z-10">
+              <div
+                className="w-5 h-5 bg-black rounded-full animate-frog-blink"
+                style={{ animationDelay: '0.5s' }}
+              ></div>
+            </div>
+
+            {/* Main frog body */}
+            <div className="w-48 h-40 bg-green-300 rounded-full relative shadow-lg border-2 border-green-600">
+              {/* White belly */}
+              <div
+                className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-28 h-20 bg-gradient-to-b from-white via-green-50 to-green-100 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, white 60%, rgba(34, 197, 94, 0.1) 80%, rgba(34, 197, 94, 0.2) 100%)',
+                }}
+              ></div>
+
+              {/* Pink cheeks */}
+              <div className="absolute top-6 left-6 w-4 h-3 bg-pink-300 rounded-full"></div>
+              <div className="absolute top-6 right-6 w-4 h-3 bg-pink-300 rounded-full"></div>
+
+              {/* Smiling mouth */}
+              <div className="absolute top-12 left-1/2 transform -translate-x-1/2 w-12 h-6 bg-pink-400 rounded-full"></div>
+            </div>
+
+            {/* Front legs */}
+            <div
+              className="absolute top-16 left-6 w-4 h-6 bg-green-300 rounded-full border border-green-600"
+              style={{ transform: 'rotate(15deg)' }}
+            ></div>
+            <div
+              className="absolute top-16 right-6 w-4 h-6 bg-green-300 rounded-full border border-green-600"
+              style={{ transform: 'rotate(-15deg)' }}
+            ></div>
+
+            {/* Feet */}
+            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 flex gap-3">
+              <div className="w-6 h-4 bg-green-300 rounded-full border border-green-600"></div>
+              <div className="w-6 h-4 bg-green-300 rounded-full border border-green-600"></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Menu Buttons */}
+        <div className="flex flex-col gap-3">
+          <button
+            onClick={handlePlay}
+            className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 text-lg"
+          >
+            Play
+          </button>
+          <button
+            onClick={handleExit}
+            className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 text-lg"
+          >
+            Exit
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
@@ -605,7 +948,138 @@ export const App = () => {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      onClick={(e) => {
+        // Close menu when clicking outside
+        if (showMenu && !(e.target as Element).closest('.hamburger-menu')) {
+          setShowMenu(false);
+        }
+      }}
     >
+      {/* Hamburger Menu */}
+      <div className="absolute top-4 left-4 z-30 hamburger-menu">
+        <button
+          onClick={toggleMenu}
+          className="bg-gradient-to-br from-gray-50 to-gray-100 backdrop-blur-sm rounded-xl p-2 shadow-lg border-2 border-gray-500 hover:from-gray-100 hover:to-gray-200 transition-all duration-200 relative overflow-hidden"
+        >
+          {/* Hamburger icon */}
+          <div className="flex flex-col gap-1">
+            <div className="w-5 h-0.5 bg-gray-700 rounded transition-all duration-300"></div>
+            <div className="w-5 h-0.5 bg-gray-700 rounded transition-all duration-300"></div>
+            <div className="w-5 h-0.5 bg-gray-700 rounded transition-all duration-300"></div>
+          </div>
+        </button>
+
+        {/* Menu Dropdown */}
+        {showMenu && (
+          <div className="absolute top-14 left-0 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border-2 border-gray-300 overflow-hidden animate-menu-slide">
+            <button
+              onClick={handlePause}
+              className="w-full px-4 py-2 text-left bg-red-50 hover:bg-red-100 transition-colors duration-200 border-b border-gray-200"
+            >
+              <span className="font-medium text-red-700">{isPaused ? 'Resume' : 'Pause'}</span>
+            </button>
+            <button
+              onClick={handleRestart}
+              className="w-full px-4 py-2 text-left bg-blue-50 hover:bg-blue-100 transition-colors duration-200 border-b border-gray-200"
+            >
+              <span className="font-medium text-blue-700">Restart</span>
+            </button>
+            <button
+              onClick={handleHome}
+              className="w-full px-4 py-2 text-left bg-gray-50 hover:bg-gray-100 transition-colors duration-200"
+            >
+              <span className="font-medium text-gray-700">Home</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Lives Display - No container, just hearts */}
+      <div className="absolute top-6 right-44 z-30 flex items-center gap-1">
+        {Array.from({ length: 3 }, (_, index) => (
+          <div
+            key={index}
+            className="text-3xl drop-shadow-lg"
+            style={{
+              filter: index < lives ? 'none' : 'grayscale(100%)',
+              opacity: index < lives ? 1 : 0.5,
+            }}
+          >
+            ❤️
+          </div>
+        ))}
+      </div>
+
+      {/* Enhanced Score Display - Yellow theme */}
+      <div className="absolute top-4 right-4 z-30">
+        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 backdrop-blur-sm rounded-xl px-4 py-2 shadow-lg border-2 border-yellow-500 relative overflow-hidden">
+          {/* Decorative background pattern */}
+          <div className="absolute inset-0 bg-gradient-to-r from-yellow-200/20 to-orange-200/20 rounded-xl"></div>
+
+          {/* Score content */}
+          <div className="relative flex items-center gap-2">
+            <div className="text-2xl">🏆</div>
+            <div className="flex flex-col">
+              <div className="text-xs font-medium text-yellow-600 uppercase tracking-wide">
+                Score
+              </div>
+              <div className="text-2xl font-bold text-yellow-800 leading-none animate-score-glow">
+                {score}
+              </div>
+            </div>
+          </div>
+
+          {/* Subtle shine effect */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent transform -skew-x-12 animate-shine"></div>
+        </div>
+      </div>
+
+      {/* Score Popups */}
+      {scorePopups.map((popup) => {
+        // Color based on point value
+        const getPopupColor = (points: number) => {
+          if (points < 0) return 'text-red-800'; // Wild Scorpion - penalty
+          if (points >= 10) return 'text-purple-600'; // Mosquito - 10 points
+          if (points >= 8) return 'text-orange-600'; // Grasshopper - 8 points
+          if (points >= 3) return 'text-blue-600'; // Ant - 3 points
+          return 'text-green-600'; // Caterpillar - 1 point
+        };
+
+        return (
+          <div
+            key={popup.id}
+            className="absolute z-20 pointer-events-none animate-score-popup"
+            style={{
+              left: popup.x,
+              top: popup.y,
+              transform: 'translate(-50%, -50%)',
+            }}
+          >
+            <div className={`text-3xl font-bold ${getPopupColor(popup.points)} drop-shadow-lg`}>
+              {popup.points > 0 ? '+' : ''}
+              {popup.points}
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Pause Overlay */}
+      {isPaused && (
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
+          <div className="bg-white/95 backdrop-blur-sm rounded-3xl px-8 py-6 shadow-2xl border-2 border-gray-300 text-center">
+            <div className="text-6xl mb-4">⏸️</div>
+            <div className="text-2xl font-bold text-gray-800 mb-2">Game Paused</div>
+            <div className="text-gray-600 mb-4">Click the menu to resume</div>
+            <button
+              onClick={handlePause}
+              className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-xl transition-colors duration-200"
+            >
+              Resume Game
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Individual Insect Hitboxes (for debugging) */}
       {insects.map((insect) => {
         const hitbox = createInsectHitbox(insect);
