@@ -780,12 +780,12 @@ export const App = () => {
             setMouthOpen(false);
             setMouthClosing(false);
           }, 300); // Match animation duration
-        }, 400); // Start closing when tongue begins retracting
+        }, 300); // Start closing when tongue begins retracting (after 0.3s extension)
 
-        // Hide tongue after full animation
+        // Hide tongue after full animation (0.3s extend + 0.4s retract = 0.7s total)
         setTimeout(() => {
           setTongueState(null);
-        }, 800);
+        }, 700);
       }, 200);
     } else {
       // Also close mouth for short distance actions
@@ -1130,7 +1130,7 @@ export const App = () => {
           />
         ))}
 
-      {/* Tongue - appears when swiping */}
+      {/* Progressive Tongue Animation with Trajectory */}
       {tongueState?.isActive && (
         <div
           className="absolute z-20 pointer-events-none"
@@ -1141,22 +1141,61 @@ export const App = () => {
             transformOrigin: '0 50%',
           }}
         >
+          {/* Tongue body that extends along trajectory */}
           <div
-            className="bg-pink-400 rounded-full animate-tongue-extend"
+            className="relative rounded-full"
             style={{
               width: `${tongueState.distance}px`,
               height: '8px',
               background: 'linear-gradient(90deg, #f472b6 0%, #ec4899 50%, #f472b6 100%)',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.2), inset 0 1px 2px rgba(255,255,255,0.2)',
+              transformOrigin: 'left center',
               animation:
-                'tongue-extend 0.3s ease-out forwards, tongue-retract 0.5s ease-in 0.3s forwards',
+                'tongue-extend-trajectory 0.3s ease-out forwards, tongue-retract-trajectory 0.4s ease-in 0.3s forwards',
             }}
           >
-            {/* Tongue tip */}
+            {/* Rolling texture */}
             <div
-              className="absolute right-0 top-1/2 transform -translate-y-1/2 w-3 h-3 bg-pink-500 rounded-full"
-              style={{ right: '-6px' }}
+              className="absolute inset-0 rounded-full opacity-30"
+              style={{
+                background: `repeating-linear-gradient(
+                  90deg,
+                  transparent 0px,
+                  rgba(236, 72, 153, 0.3) 2px,
+                  transparent 4px,
+                  transparent 6px
+                )`,
+                animation: 'tongue-texture 1s linear infinite',
+              }}
             />
+
+            {/* Tongue tip with caught insects */}
+            <div
+              className="absolute right-0 top-1/2 w-4 h-4 bg-pink-500 rounded-full"
+              style={{
+                right: '-8px',
+                transform: 'translateY(-50%)',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
+              }}
+            >
+              {/* Render caught insects attached to tongue tip */}
+              {insects
+                .filter((insect) => insect.caught)
+                .map((insect, index) => (
+                  <div
+                    key={insect.id}
+                    className="absolute text-lg pointer-events-none animate-insect-caught"
+                    style={{
+                      left: `${-16 - index * 12}px`, // Stack insects along tongue with more spacing
+                      top: '-8px', // Position above tongue tip
+                      transform: 'translateX(-50%)',
+                      zIndex: 10,
+                    }}
+                  >
+                    {insect.type}
+                  </div>
+                ))}
+            </div>
           </div>
         </div>
       )}

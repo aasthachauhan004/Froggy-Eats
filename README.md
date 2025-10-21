@@ -6,7 +6,7 @@ A delightful insect-catching game featuring an adorable chibi-style frog! Built 
 
 Froggy Eats is a complete insect-catching game where players control an animated chibi-style frog to catch falling insects using precise tongue mechanics. The game features three distinct states: a beautiful home screen with a meticulously crafted pure-CSS frog character that has lifelike blinking animations, active gameplay where six different types of insects continuously spawn and fall from the sky, and a game over screen when all lives are lost.
 
-During gameplay, insects (🐛🦗🐜🪲🦟🦂) spawn in batches of 2-5 every 3 seconds, each with unique movement patterns and point values. Players swipe from the frog area to extend its pink tongue toward falling insects, with advanced multi-segment collision detection ensuring accurate catches along the entire tongue length. When the tongue touches an insect anywhere along its path, it gets caught and instantly disappears (eaten by the frog), accompanied by satisfying "munch" sound effects generated using the Web Audio API.
+During gameplay, insects (🐛🦗🐜🪲🦟🦂) spawn in batches of 2-5 every 3 seconds, each with unique movement patterns and point values. Players swipe from the frog area to extend its pink tongue toward falling insects, with advanced multi-segment collision detection ensuring accurate catches along the entire tongue length. When the tongue touches an insect anywhere along its path, it gets caught and visually attaches to the tongue tip, then disappears when the tongue retracts (eaten by the frog), accompanied by satisfying "munch" sound effects generated using the Web Audio API.
 
 The game includes a comprehensive hamburger menu system with pause/resume, restart, and home navigation, plus animated score popups and a polished UI with responsive design optimized for both desktop and mobile play. The frog character features oversized round eyes with independent blinking animations, pink rosy cheeks, a white gradient belly, and an animated mouth that opens and closes during tongue actions. All artwork is created using pure CSS without any image assets, ensuring instant loading and scalable quality across all devices.
 
@@ -33,8 +33,9 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 - Unlimited extension range with Math.atan2 trajectory calculations for pixel-perfect accuracy
 - Multi-segment collision detection (one hitbox every 10px) along entire tongue length
 - 24px insect hitboxes and 16px tongue segment hitboxes for comprehensive collision coverage
-- Distance-based attachment points for realistic catch mechanics
+- **Visual Insect Attachment**: Caught insects visually attach to the tongue tip and move with it during retraction
 - Minimum 50px swipe threshold prevents accidental activations
+- Enhanced tongue animations with rolling texture effects and progressive extension/retraction
 
 **🎨 Pure CSS Artistry**: Entire frog character created without image assets:
 
@@ -43,6 +44,7 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 - Lifelike blinking system with 3-second cycles and 0.5s staggered delays between eyes
 - Animated mouth with uniform scale-based opening/closing and precise timing coordination
 - Hardware-accelerated animations with transform-origin optimization for smooth 60fps performance
+- Enhanced tongue animations with rolling texture effects and tip animations
 
 **⚡ Advanced Game Engine**: Sophisticated 60fps gameplay system:
 
@@ -136,10 +138,11 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 8. **Tongue Mechanics**:
    - Swipe toward falling insects to extend the pink tongue in that direction
    - The tongue has multiple collision segments (one every 10px) along its entire length
-   - When the tongue touches an insect anywhere along its path, it's instantly caught and eaten
+   - When the tongue touches an insect anywhere along its path, it gets caught and visually attaches to the tongue tip
+   - Caught insects follow the tongue tip during retraction, creating realistic catch mechanics
+   - When the tongue fully retracts, caught insects disappear (eaten by the frog)
    - Each successful catch triggers a satisfying "munch" sound effect (200Hz to 100Hz frequency sweep)
    - Color-coded score popups appear at the catch location showing points earned or lost
-   - Caught insects disappear immediately for instant satisfaction
 
 #### Game Features & Interface
 
@@ -183,10 +186,10 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 **🎮 Complete Game Experience**
 
 - **Home Screen**: Beautiful animated frog character with pure-CSS artwork and menu navigation
-- **Game States**: Seamless transitions between home ('home') and gameplay ('playing') states
+- **Game States**: Seamless transitions between home ('home'), gameplay ('playing'), and game over ('gameOver') states
 - **Menu System**: Comprehensive hamburger menu (3-line icon) with pause/resume, restart, and home navigation
 - **Game Loop**: Smooth 60fps gameplay with 16ms intervals for efficient collision detection and automatic cleanup
-- **Lives System**: Player starts with 3 lives (currently implemented in state management)
+- **Lives System**: Player starts with 3 lives displayed as heart icons, loses lives when catching scorpions
 
 **🐸 Adorable Frog Character**
 
@@ -210,7 +213,7 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 - **Precision Tongue Physics**: Math.atan2 trajectory calculation from mouth center with unlimited range
 - **Multi-Segment Collision**: 24px insect hitboxes and 16px tongue segment hitboxes (one every 10px)
 - **Dynamic Spawning**: Intelligent batch spawning (2-5 insects every 3 seconds, 10 max limit)
-- **Instant Consumption**: Caught insects disappear immediately when tongue retracts
+- **Visual Insect Attachment**: Caught insects attach to tongue tip and follow it during retraction
 - **Web Audio Integration**: Oscillator-based "munch" sounds (200Hz→150Hz→100Hz frequency sweep)
 
 **📱 Cross-Platform Excellence**
