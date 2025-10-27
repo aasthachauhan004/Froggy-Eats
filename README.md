@@ -44,14 +44,13 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 - Lifelike blinking system with 3-second cycles and 0.5s staggered delays between eyes
 - Animated mouth with uniform scale-based opening/closing and precise timing coordination
 - Hardware-accelerated animations with transform-origin optimization for smooth 60fps performance
-- Enhanced tongue animations with rolling texture effects and tip animations
+- Pond-themed background with water ripples, lily pads, and gradient effects
 
-**⚡ Advanced Game Engine**: Sophisticated 60fps gameplay system:
+**🎮 Advanced Game Systems**: Sophisticated gameplay mechanics:
 
-- setInterval(16ms) animation loop with real-time collision detection and automatic cleanup
 - Smart spawning system with 10 insect maximum limit maintaining smooth performance
 - Dynamic scoring with animated popups showing points earned/lost at catch locations
-- Comprehensive state management using React hooks for game states, pause system, and menu navigation
+- Comprehensive state management for game states, pause system, and menu navigation
 - Automatic off-screen cleanup and memory optimization for sustained gameplay
 - Lives system (3 hearts) with game over detection and state transitions
 - **Progressive Difficulty Scaling**: Every 30 seconds, insects move 15% faster and scorpion spawn rate increases from 10% to 40%
@@ -73,7 +72,6 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 **🌐 Reddit Integration**: Native platform features:
 
 - Built with Devvit Web framework for seamless Reddit post integration
-- Custom splash screen with "Tap to Start" button and app branding
 - Express server backend with REST API endpoints for potential scoring features
 - Automatic Reddit user authentication and context integration
 - Moderator menu actions for effortless post creation and app installation
@@ -188,7 +186,7 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 - **Home Screen**: Beautiful animated frog character with pure-CSS artwork and menu navigation
 - **Game States**: Seamless transitions between home ('home'), gameplay ('playing'), and game over ('gameOver') states
 - **Menu System**: Comprehensive hamburger menu (3-line icon) with pause/resume, restart, and home navigation
-- **Game Loop**: Smooth 60fps gameplay with 16ms intervals for efficient collision detection and automatic cleanup
+- **Dual Engine Support**: Choose between custom React engine or professional Phaser.js implementation
 - **Lives System**: Player starts with 3 lives displayed as heart icons, loses lives when catching scorpions
 
 **🐸 Adorable Frog Character**
@@ -198,6 +196,7 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 - **Lifelike Animations**: Independent eye blinking with 3-second cycles and 0.5s staggered delay
 - **Enhanced Mouth**: Uniform scale-based opening/closing with precise timing coordination
 - **Responsive Design**: Perfect 1:1 aspect ratio scaling with breakpoint-specific optimizations
+- **Pond Environment**: Sits on a detailed lily pad with water ripples and decorative elements
 
 **🦗 Six Unique Insect Types**
 
@@ -206,7 +205,7 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 - **🪲 Ladybird (6 points)**: Walking motion with 1% chance random flight mode and vertical bobbing
 - **🦗 Grasshopper (8 points)**: Parabolic jumping (2% chance per frame) with horizontal movement
 - **🦟 Mosquito (10 points)**: Complex infinity-track motion with 40px amplitude and horizontal bobbing
-- **🦂 Scorpion (-5 points)**: Penalty insect with fast erratic movement, aggressive zigzag, and random jitter
+- **🦂 Scorpion (-5 points & -1 life)**: Penalty insect with fast erratic movement, aggressive zigzag, and random jitter
 
 **🎯 Advanced Gameplay Mechanics**
 
@@ -215,6 +214,7 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 - **Dynamic Spawning**: Intelligent batch spawning (2-5 insects every 3 seconds, 10 max limit)
 - **Visual Insect Attachment**: Caught insects attach to tongue tip and follow it during retraction
 - **Web Audio Integration**: Oscillator-based "munch" sounds (200Hz→150Hz→100Hz frequency sweep)
+- **Lives System**: 3 lives displayed as hearts, lose one for each scorpion caught
 
 **📱 Cross-Platform Excellence**
 
@@ -234,10 +234,10 @@ Froggy Eats stands out as a revolutionary insect-catching game that combines cut
 **🌐 Reddit Integration**
 
 - **Devvit Platform**: Built with Devvit Web framework and Express server backend
-- **Custom Splash Screen**: "Tap to Start" button with background image and app branding
-- **Automatic Posts**: Server creates posts via reddit.submitCustomPost() with splash configuration
+- **Automatic Posts**: Server creates posts when app is installed in subreddits
 - **User Context**: Reddit username integration via reddit.getCurrentUsername()
 - **Express Backend**: REST API endpoints (/api/init, /api/increment, /api/decrement) with Redis persistence
+- **Moderator Tools**: Built-in menu actions for post creation and app management
 
 ### Development Notes
 
@@ -250,13 +250,13 @@ Froggy Eats is a complete, production-ready insect-catching game built with mode
 - **Build System**: Vite 6.2.4 pipeline with project references and optimized bundles
 - **State Management**: React hooks (useState, useRef, useCallback, useEffect) for comprehensive game state management
 
-**🎮 Game Engine**
+**🎮 React Game Engine Implementation**
 
-- **60fps Game Loop**: setInterval(16ms) animation system with real-time collision detection and automatic cleanup
-- **Advanced Physics**: Math-based insect movement patterns with unique behaviors per species and Math.atan2 tongue trajectory calculations
-- **Precision Collision Detection**: Multi-segment hitbox system (24px insects, 16px tongue segments every 10px) for accurate catches
-- **Performance Optimization**: Smart spawning limits (10 max insects), automatic off-screen cleanup, and efficient state management
-- **Progressive Difficulty**: Dynamic scaling system that increases insect speed by 15% and scorpion spawn rate every 30 seconds
+- **Custom 60fps Game Loop**: Using requestAnimationFrame with 16ms throttling for smooth performance
+- **Pure React Hooks**: State management for game states, insects, scoring, and UI components
+- **Advanced Physics**: Math-based insect movement patterns and Math.atan2 tongue trajectory calculations
+- **Multi-segment Collision**: 24px insect hitboxes and 16px tongue segments (every 10px) for precise detection
+- **Framer Motion Integration**: Smooth animations for insects, tongue, frog, and UI elements
 
 **🎨 Visual System**
 
@@ -278,8 +278,10 @@ Froggy Eats is a complete, production-ready insect-catching game built with mode
 - **Redis Integration**: redis.get(), redis.incrBy() for persistent backend data storage and counter management
 - **Web Audio API**: Real-time AudioContext with oscillator frequency sweeps (200Hz→150Hz→100Hz) and exponential gain ramping
 - **Cross-Platform Input**: Unified mouse/touch event handling with precise getBoundingClientRect() coordinate conversion for seamless desktop and mobile interaction
+- **Performance Optimization**: Smart spawning limits (10 max insects), automatic off-screen cleanup, and efficient memory management
+- **Responsive Design**: Mobile-first approach with Tailwind CSS 4.1.6 and comprehensive media queries
 
-The game is fully production-ready with all core mechanics implemented and tested. The modular architecture supports future enhancements like persistent high scores, leaderboards, and additional game modes.
+The game is fully production-ready with all core mechanics implemented and tested. The React-based architecture provides a solid foundation for future enhancements like persistent high scores, leaderboards, and additional game modes.
 
 ### Technical Stack
 
