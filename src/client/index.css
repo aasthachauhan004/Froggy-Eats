@@ -1,5 +1,14 @@
 @import 'tailwindcss';
 
+/* Custom Game Over Font */
+@font-face {
+  font-family: 'GameOverFont';
+  src: url('./assets/fonts/Game-over-font.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Eye blinking animation */
 @keyframes frog-blink {
   0%,
@@ -257,5 +266,163 @@
   }
   50% {
     transform: scale(1.02) rotate(1deg);
+  }
+}
+
+/* Game Over Text Styling */
+.game-over-text {
+  font-family: 'GameOverFont', 'Arial Black', sans-serif;
+  font-weight: bold;
+  text-shadow:
+    3px 3px 0px #000,
+    -1px -1px 0px #000,
+    1px -1px 0px #000,
+    -1px 1px 0px #000,
+    1px 1px 0px #000,
+    0 0 10px rgba(220, 38, 127, 0.8),
+    0 0 20px rgba(220, 38, 127, 0.6);
+  animation: game-over-glow 2s ease-in-out infinite alternate;
+}
+
+/* Button Font Styling - Game Over Font without glow */
+.button-font {
+  font-family: 'GameOverFont', 'Arial Black', sans-serif;
+  font-weight: bold;
+}
+
+/* Game Title Styling */
+.game-title {
+  color: #22c55e; /* Leaf green color */
+  text-shadow:
+    2px 2px 0px #166534,
+    -1px -1px 0px #166534,
+    1px -1px 0px #166534,
+    -1px 1px 0px #166534,
+    1px 1px 0px #166534,
+    0 0 8px rgba(34, 197, 94, 0.4);
+  animation: title-glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes title-glow {
+  0% {
+    text-shadow:
+      2px 2px 0px #166534,
+      -1px -1px 0px #166534,
+      1px -1px 0px #166534,
+      -1px 1px 0px #166534,
+      1px 1px 0px #166534,
+      0 0 8px rgba(34, 197, 94, 0.4);
+  }
+  100% {
+    text-shadow:
+      2px 2px 0px #166534,
+      -1px -1px 0px #166534,
+      1px -1px 0px #166534,
+      -1px 1px 0px #166534,
+      1px 1px 0px #166534,
+      0 0 12px rgba(34, 197, 94, 0.6),
+      0 0 20px rgba(34, 197, 94, 0.4);
+  }
+}
+
+/* Yellow Glow for Bee Text */
+.game-over-text-yellow {
+  font-family: 'GameOverFont', 'Arial Black', sans-serif;
+  font-weight: bold;
+  text-shadow:
+    3px 3px 0px #000,
+    -1px -1px 0px #000,
+    1px -1px 0px #000,
+    -1px 1px 0px #000,
+    1px 1px 0px #000,
+    0 0 10px rgba(255, 193, 7, 0.8),
+    0 0 20px rgba(255, 193, 7, 0.6);
+  animation: game-over-glow-yellow 2s ease-in-out infinite alternate;
+}
+
+/* Green Glow for Score Text */
+.game-over-text-green {
+  font-family: 'GameOverFont', 'Arial Black', sans-serif;
+  font-weight: bold;
+  text-shadow:
+    3px 3px 0px #000,
+    -1px -1px 0px #000,
+    1px -1px 0px #000,
+    -1px 1px 0px #000,
+    1px 1px 0px #000,
+    0 0 10px rgba(34, 197, 94, 0.8),
+    0 0 20px rgba(34, 197, 94, 0.6);
+  animation: game-over-glow-green 2s ease-in-out infinite alternate;
+}
+
+@keyframes game-over-glow {
+  0% {
+    text-shadow:
+      3px 3px 0px #000,
+      -1px -1px 0px #000,
+      1px -1px 0px #000,
+      -1px 1px 0px #000,
+      1px 1px 0px #000,
+      0 0 10px rgba(220, 38, 127, 0.8),
+      0 0 20px rgba(220, 38, 127, 0.6);
+  }
+  100% {
+    text-shadow:
+      3px 3px 0px #000,
+      -1px -1px 0px #000,
+      1px -1px 0px #000,
+      -1px 1px 0px #000,
+      1px 1px 0px #000,
+      0 0 15px rgba(220, 38, 127, 1),
+      0 0 30px rgba(220, 38, 127, 0.8),
+      0 0 40px rgba(220, 38, 127, 0.6);
+  }
+}
+
+@keyframes game-over-glow-yellow {
+  0% {
+    text-shadow:
+      3px 3px 0px #000,
+      -1px -1px 0px #000,
+      1px -1px 0px #000,
+      -1px 1px 0px #000,
+      1px 1px 0px #000,
+      0 0 10px rgba(255, 193, 7, 0.8),
+      0 0 20px rgba(255, 193, 7, 0.6);
+  }
+  100% {
+    text-shadow:
+      3px 3px 0px #000,
+      -1px -1px 0px #000,
+      1px -1px 0px #000,
+      -1px 1px 0px #000,
+      1px 1px 0px #000,
+      0 0 15px rgba(255, 193, 7, 1),
+      0 0 30px rgba(255, 193, 7, 0.8),
+      0 0 40px rgba(255, 193, 7, 0.6);
+  }
+}
+
+@keyframes game-over-glow-green {
+  0% {
+    text-shadow:
+      3px 3px 0px #000,
+      -1px -1px 0px #000,
+      1px -1px 0px #000,
+      -1px 1px 0px #000,
+      1px 1px 0px #000,
+      0 0 10px rgba(34, 197, 94, 0.8),
+      0 0 20px rgba(34, 197, 94, 0.6);
+  }
+  100% {
+    text-shadow:
+      3px 3px 0px #000,
+      -1px -1px 0px #000,
+      1px -1px 0px #000,
+      -1px 1px 0px #000,
+      1px 1px 0px #000,
+      0 0 15px rgba(34, 197, 94, 1),
+      0 0 30px rgba(34, 197, 94, 0.8),
+      0 0 40px rgba(34, 197, 94, 0.6);
   }
 }
